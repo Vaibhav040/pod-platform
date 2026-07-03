@@ -16,6 +16,9 @@ on:
       - 'docs/**'
       - '.github/**'
 
+permissions:
+  contents: write
+
 jobs:
 
   build_frontend:

@@ -3,8 +3,16 @@ name: Dropforge CI/CD Pipeline
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'kubernetes/**'
+      - 'README.md'
+      - 'docs/**'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - 'kubernetes/**'
+      - 'README.md'
+      - 'docs/**'
 
 jobs:
 
@@ -76,50 +84,81 @@ jobs:
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Detect Changed Folders
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            order:
+              - 'order-service/**'
+            catalog:
+              - 'catalog-service/**'
+            storefront:
+              - 'storefront-ui/**'
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
+        if: steps.filter.outputs.order == 'true' || steps.filter.outputs.catalog == 'true' || steps.filter.outputs.storefront == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-south-1
 
       - name: Login to Amazon ECR
+        if: steps.filter.outputs.order == 'true' || steps.filter.outputs.catalog == 'true' || steps.filter.outputs.storefront == 'true'
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@062b18b96a7aff071d4dc91bc00c4c1a7945b076
+        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and Push order-service Image
+      - name: Build & Push Order Service
+        if: steps.filter.outputs.order == 'true'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: dropship-order-service
-          IMAGE_TAG: ${{ secrets.GITHUB_SHA }}
         run: |
-          SHORT_SHA=$(echo ${{ github.sha }} | cut -c1-7)
-          echo "Building order-service image..."
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_SHA ./order-service
-          echo "Pushing order-service image to ECR..."
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_SHA
+          VERSION="v1.${{ github.run_number }}"
+          echo "Building order-service:$VERSION..."
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION ./order-service
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION
 
-      - name: Build and Push Storefront-ui Image
+          sed -i "s|image: .*dropship-order-service:.*|image: $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION|g" Kubernetes/deployments/order-service.yml
+
+      - name: Build & Push Storefront-ui Image
+        if: steps.filter.outputs.storefront == 'true'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: dropship-storefront-ui
-          IMAGE_TAG: ${{ secrets.GITHUB_SHA }}
         run: |
-          SHORT_SHA=$(echo ${{ github.sha }} | cut -c1-7)
-          echo "Building storefront-ui image..."
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_SHA ./storefront-ui
-          echo "Pushing storefront-ui image to ECR..."
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_SHA
+          VERSION="v1.${{ github.run_number }}"
+          echo "Building storefront-ui image version $VERSION..."
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION ./storefront-ui
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION
 
-      - name: Build and Push catalog-service Image
+          sed -i "s|image: .*dropship-storefront-ui:.*|image: $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION|g" Kubernetes/deployments/storefront-ui.yml
+
+      - name: Build & Push catalog-service Image
+        if: steps.filter.outputs.catalog == 'true'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: dropship-catalog-service
-          IMAGE_TAG: ${{ secrets.GITHUB_SHA }}
         run: |
-          SHORT_SHA=$(echo ${{ github.sha }} | cut -c1-7)
-          echo "Building catalog-service image..."
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_SHA ./catalog-service
-          echo "Pushing catalog-service image to ECR..."
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_SHA
+          VERSION="v1.${{ github.run_number }}"
+          echo "Building catalog-service image version $VERSION..."
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION ./catalog-service
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION
+
+          sed -i "s|image: .*dropship-catalog-service:.*|image: $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION|g" Kubernetes/deployments/catalog-service.yml
+
+      - name: Commit Updates to GitOps Folder
+        if: steps.filter.outputs.order == 'true' || steps.filter.outputs.catalog == 'true' || steps.filter.outputs.storefront == 'true'
+        run: |
+          git config --global user.name "GitHub Actions GitOps Bot"
+          git config --global user.email "actions@github.com"
+          
+          git add Kubernetes/deployments/
+          
+          git commit -m "GitOps: Update image tags to v1.${{ github.run_number }} [skip ci]" || echo "No changes to commit"
+          
+          git push origin main

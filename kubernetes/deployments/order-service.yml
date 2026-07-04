@@ -19,7 +19,7 @@ spec:
       automountServiceAccountToken: false
       containers:
       - name: order-service
-        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-order-service:v1.19
+        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-order-service:v1.20
         imagePullPolicy: IfNotPresent
         resources:
           requests:

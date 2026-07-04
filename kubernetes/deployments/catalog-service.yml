@@ -16,6 +16,7 @@ spec:
         app: catalog-service
     spec:
       automountServiceAccountToken: false
+      serviceAccountName: dropship-db-sa
       containers:
       - name: catalog-service
         image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-catalog-service:v1.20
@@ -31,9 +32,16 @@ spec:
             ephemeral-storage: "200Mi"
         ports:
           - containerPort: 8080
+        volumeMounts:
+          - name: secrets-store-inline
+            mountPath: "/mnt/secrets-store"
+            readOnly: true
         env:
           - name: SPRING_DATASOURCE_URL
-            value: "jdbc:postgresql://order-db.dropship.svc.cluster.local:5432/dropship"
+            valueFrom:
+              secretKeyRef:
+                name: db-secret
+                key: DB_URL_C
           - name: SPRING_DATASOURCE_USERNAME
             valueFrom:
               secretKeyRef:
@@ -42,8 +50,15 @@ spec:
           - name: DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: db-secret
-                key: password
+                name: secure-db-credentials
+                key: DB_PASSWORD
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "aws-secrets"
         
 ---
 apiVersion: v1

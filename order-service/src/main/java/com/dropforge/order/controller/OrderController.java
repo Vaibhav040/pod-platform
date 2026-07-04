@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/orders")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost", "http://localhost:80"})
+@CrossOrigin(origins = "*")
 public class OrderController {
 
     private final OrderService orderService;

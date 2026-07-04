@@ -18,7 +18,7 @@ spec:
       automountServiceAccountToken: false
       containers:
       - name: storefront-ui
-        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-storefront-ui:v1.30
+        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-storefront-ui:v1.31
         imagePullPolicy: IfNotPresent
         resources:
           requests:

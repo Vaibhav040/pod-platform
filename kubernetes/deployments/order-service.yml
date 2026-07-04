@@ -20,7 +20,7 @@ spec:
       serviceAccountName: dropship-db-sa
       containers:
       - name: order-service
-        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-order-service:v1.30
+        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-order-service:v1.31
         imagePullPolicy: IfNotPresent
         resources:
           requests:

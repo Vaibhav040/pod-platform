@@ -17,12 +17,22 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+      
+      - name: Check for Changes
+        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706
+        id: filter
+        with:
+          filters: |
+            src:
+              - '${{ matrix.service }}/**'
 
       - name: Build Docker Image
+        if: steps.filter.outputs.src == 'true'
         run: |
           docker build -t dropforge/${{ matrix.service }}:test ./${{ matrix.service }}
 
       - name: Run Trivy Vulnerability Scanner
+        if: steps.filter.outputs.src == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: 'dropforge/${{ matrix.service }}:test'

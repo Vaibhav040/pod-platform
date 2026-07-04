@@ -17,7 +17,28 @@ on:
       - '.github/**'
 
 jobs:
-  
+  detect-changes:
+    name: Detect Changed Folders
+    runs-on: ubuntu-latest
+    outputs:
+      order: ${{ steps.filter.outputs.order }}
+      catalog: ${{ steps.filter.outputs.catalog }}
+      storefront: ${{ steps.filter.outputs.storefront }}
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Detect Changed Folders
+        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706
+        id: filter
+        with:
+          filters: |
+            order:
+              - 'order-service/**'
+            catalog:
+              - 'catalog-service/**'
+            storefront:
+              - 'storefront-ui/**'  
 
   build_frontend:
     name: Build Storefront UI
@@ -71,8 +92,9 @@ jobs:
 
   verify-builds:
     name: Verify Builds
-    needs: [build_frontend, build-catalog-service, build-order-service]
+    needs: [detect-changes, build_frontend, build-catalog-service, build-order-service]
     runs-on: ubuntu-latest
+    if: needs.detect-changes.outputs.order == 'true' || needs.detect-changes.outputs.catalog == 'true' || needs.detect-changes.outputs.storefront == 'true'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -81,7 +103,7 @@ jobs:
 
   build-and-push-ecr:
     name: Build & Push Image to ECR
-    needs: verify-builds
+    needs: [verify-builds, detect-changes]
     runs-on: ubuntu-latest
 
     permissions:
@@ -98,20 +120,7 @@ jobs:
           git fetch origin main
           git checkout main
       
-      - name: Detect Changed Folders
-        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706
-        id: filter
-        with:
-          filters: |
-            order:
-              - 'order-service/**'
-            catalog:
-              - 'catalog-service/**'
-            storefront:
-              - 'storefront-ui/**'
-
       - name: Configure AWS Credentials
-        if: steps.filter.outputs.order == 'true' || steps.filter.outputs.catalog == 'true' || steps.filter.outputs.storefront == 'true'
         uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -119,12 +128,11 @@ jobs:
           aws-region: ap-south-1
 
       - name: Login to Amazon ECR
-        if: steps.filter.outputs.order == 'true' || steps.filter.outputs.catalog == 'true' || steps.filter.outputs.storefront == 'true'
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@062b18b96a7aff071d4dc91bc00c4c1a7945b076
 
       - name: Build & Push Order Service
-        if: steps.filter.outputs.order == 'true'
+        if: needs.detect-changes.outputs.order == 'true'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: dropship-order-service
@@ -137,7 +145,7 @@ jobs:
           sed -i "s|image: .*dropship-order-service:.*|image: $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION|g" kubernetes/deployments/order-service.yml
 
       - name: Build & Push Storefront-ui Image
-        if: steps.filter.outputs.storefront == 'true'
+        if: needs.detect-changes.outputs.storefront == 'true'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: dropship-storefront-ui
@@ -150,7 +158,7 @@ jobs:
           sed -i "s|image: .*dropship-storefront-ui:.*|image: $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION|g" kubernetes/deployments/storefront-ui.yml
 
       - name: Build & Push catalog-service Image
-        if: steps.filter.outputs.catalog == 'true'
+        if: needs.detect-changes.outputs.catalog == 'true'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: dropship-catalog-service
@@ -163,7 +171,7 @@ jobs:
           sed -i "s|image: .*dropship-catalog-service:.*|image: $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION|g" kubernetes/deployments/catalog-service.yml
 
       - name: Commit Updates to GitOps Folder
-        if: steps.filter.outputs.order == 'true' || steps.filter.outputs.catalog == 'true' || steps.filter.outputs.storefront == 'true'
+        if: needs.detect-changes.outputs.order == 'true' || needs.detect-changes.outputs.catalog == 'true' || needs.detect-changes.outputs.storefront == 'true'
         run: |
           git config --global user.name "GitHub Actions GitOps Bot"
           git config --global user.email "actions@github.com"

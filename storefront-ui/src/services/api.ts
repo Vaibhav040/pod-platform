@@ -46,7 +46,7 @@ export interface LoginData {
 // --- AUTHENTICATION METHODS ---
 
 export const registerUser = async (data: RegisterData): Promise<AuthResponse> => {
-  const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -56,7 +56,7 @@ export const registerUser = async (data: RegisterData): Promise<AuthResponse> =>
 };
 
 export const loginUser = async (data: LoginData): Promise<AuthResponse> => {
-  const response = await fetch(`${API_BASE_URL}/api/auth/authenticate`, {
+  const response = await fetch(`${API_BASE_URL}/auth/authenticate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -83,7 +83,7 @@ export const fetchWithAuth = async (endpoint: string, options: RequestInit = {})
 
 export const checkoutOrder = async (orderData: any, token: string) => {
   // Notice we use port 8082 here, which targets the order-service container!
-  const response = await fetch(`http://localhost:8082/api/orders/checkout`, {
+  const response = await fetch(`/api/orders/checkout`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

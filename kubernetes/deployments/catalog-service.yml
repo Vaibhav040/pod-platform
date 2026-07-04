@@ -47,7 +47,7 @@ spec:
               secretKeyRef:
                 name: db-secret
                 key: username
-          - name: DB_PASSWORD
+          - name: SPRING_DATASOURCE_PASSWORD
             valueFrom:
               secretKeyRef:
                 name: secure-db-credentials

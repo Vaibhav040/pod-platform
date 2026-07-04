@@ -12,7 +12,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-  - host: www.trendstimes.in
+  - host: site.trendstimes.in
     http:
       paths:
       - path: /api

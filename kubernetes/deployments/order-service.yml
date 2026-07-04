@@ -48,12 +48,12 @@ spec:
               secretKeyRef:
                 name: db-secret
                 key: username
-          - name: DB_PASSWORD
+          - name: SPRING_DATASOURCE_PASSWORD
             valueFrom:
               secretKeyRef:
                 name: secure-db-credentials
                 key: DB_PASSWORD
-          - name: STRIPE_KEY
+          - name: STRIPE_API_KEY
             valueFrom:
               secretKeyRef:
                 name: stripe-secret

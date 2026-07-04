@@ -16,10 +16,8 @@ on:
       - 'docs/**'
       - '.github/**'
 
-permissions:
-  contents: write
-
 jobs:
+  
 
   build_frontend:
     name: Build Storefront UI
@@ -85,6 +83,9 @@ jobs:
     name: Build & Push Image to ECR
     needs: verify-builds
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Source Code

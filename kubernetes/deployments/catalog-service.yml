@@ -19,7 +19,7 @@ spec:
       serviceAccountName: dropship-db-sa
       containers:
       - name: catalog-service
-        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-catalog-service:v1.23
+        image: 773384830615.dkr.ecr.ap-south-1.amazonaws.com/dropship-catalog-service:v1.24
         imagePullPolicy: IfNotPresent
         resources:
           requests:

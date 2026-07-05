@@ -29,3 +29,10 @@ spec:
             name: storefront-ui
             port: 
               number: 80
+      - path: "/api/orders"
+        pathType: Prefix
+        backend:
+          service:
+            name: order-service
+            port:
+              number: 8082

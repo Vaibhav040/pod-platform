@@ -24,7 +24,7 @@ Database: Amazon RDS (PostgreSQL)
 
 Cloud Provider: AWS (EKS, RDS, ALB, Route53, ACM, Secrets Manager)
 
-Infrastructure as Code & CI/CD: GitHub Actions, ArgoCD (GitOps), Helm
+Infrastructure as Code & CI/CD: Terraform, GitHub Actions, ArgoCD (GitOps), Helm
 
 Monitoring & Observability: Prometheus, Grafana, Alertmanager (ChatOps)
 
@@ -39,6 +39,8 @@ Enterprise Security: * End-to-end HTTPS/SSL secured by AWS Certificate Manager (
 Database credentials are never stored in code; they are securely injected at runtime from AWS Secrets Manager using the CSI Secret Store Driver.
 
 Stateless JWT authentication and strictly configured CORS/CSRF protections.
+
+Cluster managemaent: Configured the EKS cluster through terraform to keep manual work as less as possible with remote state locking with S3 and DynamoDB for secure working.
 
 Dynamic Autoscaling: Configured with Kubernetes Horizontal Pod Autoscaler (HPA) and Metrics Server to automatically scale the Order Service pods under heavy load, proven via chaos testing.
 

@@ -1,8 +1,8 @@
-🚀 DropForge Platform
+## 🚀 DropForge Platform
 
 DropForge is an enterprise-grade, microservices-based e-commerce platform built with React, Spring Boot, and PostgreSQL. It is deployed on Amazon Elastic Kubernetes Service (EKS) using a modern GitOps CI/CD pipeline powered by GitHub Actions and ArgoCD.
 
-🏗️ Architecture overview
+## 🏗️ Architecture overview
 
 The platform is designed for high availability, scalability, and secure operations, showcasing real-world DevOps and Platform Engineering practices.
 
@@ -14,7 +14,11 @@ Order Service: A Spring Boot Java microservice handling secure checkouts, Stripe
 
 Database Layer: Managed AWS RDS PostgreSQL, logically separated into catalogdb and orderdb.
 
-🛠️ Tech Stack & Infrastructure
+## 🤖 Development Methodology: AI-Augmented Engineering
+
+This project was built utilizing an AI-augmented engineering workflow. By leveraging AI as a pair-programming partner, I focused on high-level system architecture, security integration, and SRE best practices rather than repetitive boilerplate coding.
+
+## 🛠️ Tech Stack & Infrastructure
 
 Frontend: React (Vite), TypeScript, Tailwind CSS, Stripe.js
 
@@ -30,7 +34,7 @@ Monitoring & Observability: Prometheus, Grafana, Alertmanager (ChatOps)
 
 Kubernetes Add-ons: AWS Load Balancer Controller, Secrets Store CSI Driver, Metrics Server, Horizontal Pod Autoscaler (HPA)
 
-✨ Key Features & DevOps Highlights
+## ✨ Key Features & DevOps Highlights
 
 Fully Automated GitOps Pipeline: Code pushed to main triggers GitHub Actions to build and push Docker images. ArgoCD detects manifest changes and automatically synchronizes the live EKS cluster without manual kubectl intervention.
 
@@ -53,9 +57,7 @@ Cloud-Native Networking: Traffic is intelligently routed via an AWS Application 
 ### End-to-End Checkout Flow
 ![Checkout Demo](assets/Screen%20Recording%202026-07-05%20at%205.45.39%20PM.mov)
 
-📸 Screenshots
-
-(Add your screenshots here! See the "Screenshot Guide" below)
+## 📸 Screenshots
 
 Storefront UI: ![Storefront](assets/frontend-ui.png)
 
@@ -69,7 +71,7 @@ Grafana Autoscaling: ![Grafana](assets/grafana.png)
 
 GitHub Actions: ![GitHubActions](assets/github-actions.png)
 
-🚀 Local Development
+## 🚀 Local Development
 
 To run this project locally using Docker Compose:
 
@@ -86,7 +88,7 @@ docker compose up --build
 
 Access the Storefront UI at http://localhost:5173.
 
-📂 Repository Structure
+## 📂 Repository Structure
 
 .
 ├── .github/workflows/   # CI/CD Pipelines (GitHub Actions)

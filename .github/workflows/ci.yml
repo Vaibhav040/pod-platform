@@ -39,6 +39,26 @@ jobs:
               - 'catalog-service/**'
             storefront:
               - 'storefront-ui/**'  
+  
+  security-trivy:
+    needs: [detect-changes]
+    uses: ./.github/workflows/trivy-container-scan.yml
+    secrets: inherit
+
+  security-owasp:
+    needs: [detect-changes]
+    uses: ./.github/workflows/owasp-dependency-check.yml
+    secrets: inherit
+
+  security-sonarcloud:
+    needs: [detect-changes]
+    uses: ./.github/workflows/sonarcloud.yml
+    secrets: inherit
+
+  security-gitleaks:
+    needs: [detect-changes]
+    uses: ./.github/workflows/gitleaks.yml
+    secrets: inherit
 
   build_frontend:
     name: Build Storefront UI
@@ -103,7 +123,7 @@ jobs:
 
   build-and-push-ecr:
     name: Build & Push Image to ECR
-    needs: [verify-builds, detect-changes]
+    needs: [verify-builds, detect-changes, security-trivy, security-owasp, security-sonarcloud, security-gitleaks]
     runs-on: ubuntu-latest
 
     permissions:

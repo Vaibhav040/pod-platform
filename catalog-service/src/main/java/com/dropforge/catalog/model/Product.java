@@ -16,7 +16,9 @@ public class Product {
     private double rating;
 
     // Empty constructor required by JPA
-    public Product() {}
+    public Product() {
+        // Required by JPA for reflection
+    }
 
     // Getters and Setters
     public String getId() { return id; }

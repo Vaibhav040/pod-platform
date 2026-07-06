@@ -8,6 +8,7 @@ class CatalogServiceApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// For tests
 	}
 
 }
